@@ -1,0 +1,45 @@
+{
+	"permissions": {
+		"allow": [
+			"Bash(npm run lint)",
+			"Bash(npm run typecheck)",
+			"Bash(npm run build)",
+			"Bash(node ace list:routes)"
+		],
+		"ask": [
+			"Bash(git commit *)",
+			"mcp__atlassian__*"
+		],
+		"deny": [
+			"Bash(git push *)",
+			"Read(./backend/.env)"
+		]
+	},
+	"hooks": {
+		"PostToolUse": [
+			{
+				"matcher": "Edit|Write",
+				"hooks": [
+					{
+						"type": "command",
+						"statusMessage": "Aplicando formato al archivo editado...",
+						"timeout": 120,
+						"command": "out=$(bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/formatear-backend.sh\" 2>&1) || { printf '%s\\n' \"$out\" | tail -30 >&2; echo 'No se pudo aplicar el formato: hágalo manualmente para ver qué falla.' >&2; exit 2; }"
+					}
+				]
+			}
+		],
+		"Stop": [
+			{
+				"hooks": [
+					{
+						"type": "command",
+						"statusMessage": "Comprobando tipos del backend...",
+						"timeout": 120,
+						"command": "cd \"$CLAUDE_PROJECT_DIR/backend\" && out=$(npm run typecheck 2>&1) || { printf '%s\\n' \"$out\" | tail -30 >&2; echo 'El backend no compila: arréglalo antes de terminar.' >&2; exit 2; }"
+					}
+				]
+			}
+		]
+	}
+}
