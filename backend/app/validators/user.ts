@@ -17,6 +17,13 @@ export const signupValidator = vine.create({
 })
 
 /**
+ * Validator to use when the user updates their profile
+ */
+export const updateProfileValidator = vine.create({
+  fullName: vine.string().trim().minLength(1).maxLength(254),
+})
+
+/**
  * Validator to use before validating user credentials
  * during login
  */
